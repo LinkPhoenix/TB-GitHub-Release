@@ -1,0 +1,21 @@
+services:
+  tb_github_release:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - DATABASE_URL=/opt/tb_github_release/data/releases.db
+      - HEALTH_PORT=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - data:/opt/tb_github_release/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r=await fetch('http://tb_github_release:8080/health');process.exit(r.ok?0:1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  data:
